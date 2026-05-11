@@ -1,0 +1,193 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cyber Quest</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style type="text/css">
+body {
+    font-family: Arial;
+    background-color: black;
+    color: #00ffcc;
+    text-align: center;
+}
+#game {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+    border: 2px solid #00ffcc;
+    animation: fadeIn 1s;
+}
+img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+}
+button {
+    padding: 10px;
+    margin: 5px;
+    background: black;
+    color: #00ffcc;
+    border: 1px solid #00ffcc;
+    cursor: pointer;
+}
+button:hover {
+    background: #00ffcc;
+    color: black;
+}
+#feedback {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+@keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+</style>
+</head>
+<body>
+<h1>Cyber Quest</h1>
+<div id="game">
+<img id="roomImage">
+<p id="text"></p>
+<p id="question"></p>
+<div id="buttons"></div>
+<p id="feedback"></p>
+<p id="inventory"></p>
+</div>
+<script>
+let currentRoom = "Home";
+let inventory = [];
+// ✅ 5 ROOMS
+const rooms = {
+   "Home": {
+       description: "Choose a cyber security area.",
+       image: "https://images.unsplash.com/photo-1518770660439-4636190af475",
+       moves: {
+           north: "Password Vault",
+           south: "Phishing Room",
+           east: "Browser Lab",
+           west: "Social Media"
+       }
+   },
+   "Password Vault": {
+       description: "Create a strong password.",
+       image: "https://images.unsplash.com/photo-1555949963-aa79dcee981c",
+       question: "Which is stronger?",
+       options: ["password123", "P@55w0rd!9"],
+       correct: "P@55w0rd!9",
+       token: "Password Token",
+       back: "Home"
+   },
+   "Phishing Room": {
+       description: "Suspicious email appears.",
+       image: "https://images.unsplash.com/photo-1556740749-887f6717d7e4",
+       question: "What should you do?",
+       options: ["Click link", "Report email"],
+       correct: "Report email",
+       token: "Phishing Token",
+       back: "Home"
+   },
+   "Browser Lab": {
+       description: "Choose safe browsing.",
+       image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
+       question: "Which is safer?",
+       options: ["HTTP", "HTTPS"],
+       correct: "HTTPS",
+       token: "Browser Token",
+       back: "Home"
+   },
+   "Social Media": {
+       description: "Think about online privacy.",
+       image: "https://images.unsplash.com/photo-1611532736579-6b16e2b50449",
+       question: "Share location publicly?",
+       options: ["Yes", "No"],
+       correct: "No",
+       token: "Privacy Token",
+       back: "Home"
+   }
+};
+// Elements
+const text = document.getElementById("text");
+const question = document.getElementById("question");
+const buttons = document.getElementById("buttons");
+const image = document.getElementById("roomImage");
+const feedback = document.getElementById("feedback");
+// Show room
+function showRoom() {
+   let room = rooms[currentRoom];
+   text.textContent = currentRoom + ": " + room.description;
+   question.textContent = room.question || "";
+   feedback.textContent = ""; // Clear feedback
+   buttons.innerHTML = "";
+   image.src = room.image;
+   // Movement buttons
+   if (room.moves) {
+       for (let dir in room.moves) {
+           let btn = document.createElement("button");
+           btn.textContent = "Go " + dir;
+           btn.onclick = () => {
+               currentRoom = room.moves[dir];
+               showRoom();
+           };
+           buttons.appendChild(btn);
+       }
+   }
+   // Question buttons
+   if (room.options) {
+       room.options.forEach(option => {
+           let btn = document.createElement("button");
+           btn.textContent = option;
+           btn.onclick = () => checkAnswer(option);
+           buttons.appendChild(btn);
+       });
+       let backBtn = document.createElement("button");
+       backBtn.textContent = "Return";
+       backBtn.onclick = () => {
+           currentRoom = room.back;
+           showRoom();
+       };
+       buttons.appendChild(backBtn);
+   }
+   updateInventory();
+}
+// ✅ FIXED FEEDBACK (THIS IS THE KEY PART)
+function checkAnswer(choice) {
+   let room = rooms[currentRoom];
+   if (choice === room.correct) {
+       if (!inventory.includes(room.token)) {
+           inventory.push(room.token);
+           feedback.style.color = "#00ff00";
+           feedback.textContent = "✅ Correct! You earned a token.";
+       } else {
+           feedback.style.color = "#00ff00";
+           feedback.textContent = "✅ Already completed.";
+       }
+   } else {
+       feedback.style.color = "red";
+       feedback.textContent = "❌ Incorrect. Try again.";
+   }
+   updateInventory();
+   checkWin();
+}
+// Inventory
+function updateInventory() {
+   document.getElementById("inventory").textContent =
+       "Tokens: " + (inventory.length ? inventory.join(", ") : "None");
+}
+// Win condition
+function checkWin() {
+   if (inventory.length === 4) {
+       text.textContent = "🎉 YOU WIN! Network secured!";
+       question.textContent = "";
+       buttons.innerHTML = "";
+       feedback.textContent = "";
+       image.src = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d";
+   }
+}
+// Start game
+showRoom();
+</script>
+</body>
+</html>
